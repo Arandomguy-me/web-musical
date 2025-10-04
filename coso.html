@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>metal zone</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: black;
+      font-family: Arial, Helvetica, sans-serif;
+
+    }
+
+    h1, h2 {
+      text-align: center;
+      background-color: rgb(255, 0, 0);
+      color: black;
+    }
+
+    .contenedor {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      padding: 20px;
+      gap: 20px;
+    }
+
+    .box, .box2 {
+      background-color: rgb(255, 4, 4);
+      height: 250px;
+      width: 180px;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 10px;
+      overflow: hidden;
+      font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      cursor: pointer;
+    }
+
+    .box:hover, .box2:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 15px rgb(0, 0, 0);
+    }
+
+    .box img, .box2 img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+    }
+
+    .box p, .box2 p {
+      margin-top: 10px;
+      font-weight: bold;
+      color: black;
+      text-align: center;
+    }
+
+    /* 🎵 Reproductor */
+    #player-container {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background-color: rgba(255, 0, 0, 0.9);
+      padding: 20px;
+      border-radius: 15px;
+      width: 1200px;
+      margin: 30px auto;
+      color: black;
+    }
+
+    #controls button {
+      background: black;
+      color: red;
+      border: none;
+      padding: 10px 15px;
+      margin: 5px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #controls button:hover {
+      background: rgb(245, 245, 245);
+    }
+
+    #song-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+  </style>
+</head>
+<body>
+
+  <h1>MUSIC WEBSITE</h1>
+  <h2>we only have this for you ;)</h2>
+
+  <div class="contenedor">
+    <div class="box2" data-band="slipknot">
+      <img src="https://wallpapers.com/images/hd/slipknot-red-s-logo-77qtpamw4tk07knh.jpg" alt="slipknot logo">
+      <p>SLIPKNOT</p>
+      <p>songs</p>
+    </div>
+
+    <div class="box" data-band="pantera">
+      <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVSN2e2bWh9vQGPj529BPUj3rYzobXznYZdg&s" alt="Pantera album">
+      <p>PANTERA</p>
+      <p>songs</p>
+    </div>
+
+    <div class="box" data-band="metallica">
+      <img src="https://www.andiar.com/967-thickbox_default/vinilo-decorativo-logo-metallica.jpg" alt="Metallica">
+      <p>METALLICA</p>
+      <p>songs</p>
+    </div>
+
+    <div class="box" data-band="soad">
+        <img src="https://m.media-amazon.com/images/I/71nx4Bse-zL._UF1000,1000_QL80_.jpg" alt="SOAD">
+        <p>SYSTEM OF A DOWN</p>
+        <p>songs</p>
+    </div>
+
+    <div class="box" data-band="dev">
+        <img src="https://t4.ftcdn.net/jpg/00/52/90/91/360_F_52909123_74HqLAxNqh0j1TBumMwpyfpkYw0K19ay.jpg" alt="new">
+        <p>IN DEV</p>
+    </div>
+  </div>
+
+  <!-- 🎧 Reproductor -->
+  <div id="player-container">
+    <p id="song-title">Song Title</p>
+    <audio id="audio" controls style="width: 100%;"></audio>
+    <div id="controls">
+      <button id="prev">⏮ Prev</button>
+      <button id="play">▶ Play / ⏸ Pause</button>
+      <button id="next">⏭ Next</button>
+      <button id="mute">🔇 Mute / 🔊</button>
+    </div>
+  </div>
+
+  <script>
+    const playerContainer = document.getElementById("player-container");
+    const audio = document.getElementById("audio");
+    const songTitle = document.getElementById("song-title");
+
+    // 🎸 Canciones por banda (URLs o rutas locales)
+    const songs = {
+      slipknot: [
+        { title: "Duality", src: "songs/slipknot_duality.mp3" },
+        { title: "Psychosocial", src: "songs/slipknot_psychosocial.mp3" }
+      ],
+      pantera: [
+        { title: "Walk", src: "songs/Pantera - Walk (Official Music Video) [4K].mp3" },
+        { title: "Cowboys from Hell", src: "songs/Cowboys from Hell (2010 Remaster).mp3" },
+        { title: "Domination", src: "songs/Pantera - Domination.mp3"},
+      ],
+      metallica: [
+        { title: "Enter Sandman", src: "songs/metallica_sandman.mp3" },
+        { title: "Master of Puppets", src: "songs/metallica_master.mp3" }
+      ],
+      soad: [
+        { title: "Chop Suey!", src: "songs/soad_chopsuey.mp3" },
+        { title: "Toxicity", src: "songs/soad_toxicity.mp3" }
+      ]
+    };
+
+    let currentBand = null;
+    let currentIndex = 0;
+
+    document.querySelectorAll(".box, .box2").forEach(box => {
+      box.addEventListener("click", () => {
+        const band = box.dataset.band;
+        if (!songs[band]) {
+          alert("🚧 This band is still in development!");
+          return;
+        }
+        currentBand = band;
+        currentIndex = 0;
+        loadSong();
+        playerContainer.style.display = "flex";
+      });
+    });
+
+    function loadSong() {
+      const song = songs[currentBand][currentIndex];
+      audio.src = song.src;
+      songTitle.textContent = `${song.title} — ${currentBand.toUpperCase()}`;
+      audio.play();
+    }
+
+    document.getElementById("play").addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play();
+      } else {
+        audio.pause();
+      }
+    });
+
+    document.getElementById("next").addEventListener("click", () => {
+      currentIndex = (currentIndex + 1) % songs[currentBand].length;
+      loadSong();
+    });
+
+    document.getElementById("prev").addEventListener("click", () => {
+      currentIndex = (currentIndex - 1 + songs[currentBand].length) % songs[currentBand].length;
+      loadSong();
+    });
+
+    document.getElementById("mute").addEventListener("click", () => {
+      audio.muted = !audio.muted;
+    });
+  </script>
+
+</body>
+</html>
